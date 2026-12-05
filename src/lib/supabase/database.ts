@@ -1,3 +1,5 @@
+import type { BadgeKey, CategorySlug } from "@/modules/catalog/categories";
+
 export type Product = {
   id: string;
   slug: string;
@@ -10,6 +12,15 @@ export type Product = {
   video_url: string | null;
   published: boolean;
   updated_at: string;
+  category: CategorySlug | null;
+  price: number | null;
+  price_is_from: boolean;
+  badge: BadgeKey | null;
+  spec_size: string;
+  spec_pages: string;
+  spec_material: string;
+  spec_age: string;
+  spec_care: string;
 };
 
 export type SiteContent = {
@@ -17,6 +28,9 @@ export type SiteContent = {
   brand: string;
   headline: string;
   intro: string;
+  contact_email: string;
+  contact_phone: string;
+  contact_address: string;
   updated_at: string;
 };
 

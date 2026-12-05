@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { supabaseConfig } from "@/lib/supabase/config";
 import type { Product } from "@/lib/supabase/database";
+import { BADGES, CATEGORIES } from "@/modules/catalog/categories";
 import {
   MAX_GALLERY_IMAGES,
   MAX_IMAGE_UPLOAD_BYTES,
@@ -128,10 +130,43 @@ export async function Dashboard({
                   id="intro"
                   name="intro"
                   required
-                  maxLength={160}
-                  rows={3}
+                  maxLength={300}
+                  rows={4}
                   defaultValue={content.intro}
                 />
+              </label>
+              <label htmlFor="contact-email">
+                Email liên hệ
+                <Input
+                  id="contact-email"
+                  type="email"
+                  name="contact_email"
+                  maxLength={254}
+                  defaultValue={content.contact_email}
+                />
+              </label>
+              <label htmlFor="contact-phone">
+                Số điện thoại
+                <Input
+                  id="contact-phone"
+                  type="tel"
+                  name="contact_phone"
+                  maxLength={40}
+                  defaultValue={content.contact_phone}
+                />
+              </label>
+              <label htmlFor="contact-address">
+                Địa chỉ
+                <Input
+                  id="contact-address"
+                  name="contact_address"
+                  maxLength={200}
+                  aria-describedby="contact-help"
+                  defaultValue={content.contact_address}
+                />
+                <small id="contact-help">
+                  Mục nào để trống sẽ được ẩn khỏi chân trang.
+                </small>
               </label>
             </ActionForm>
           </CardContent>
@@ -192,6 +227,39 @@ export async function EditProduct({ id }: { id: string }) {
   if (!data) notFound();
   return <ProductEditor product={data} />;
 }
+
+const SPEC_FIELDS = [
+  {
+    name: "spec_size",
+    label: "Kích thước",
+    max: 80,
+    placeholder: "20 × 20 cm",
+  },
+  {
+    name: "spec_pages",
+    label: "Số trang",
+    max: 80,
+    placeholder: "8 trang (4 trò chơi)",
+  },
+  {
+    name: "spec_material",
+    label: "Chất liệu",
+    max: 80,
+    placeholder: "Vải nỉ, cotton",
+  },
+  {
+    name: "spec_age",
+    label: "Độ tuổi phù hợp",
+    max: 80,
+    placeholder: "2 – 6 tuổi",
+  },
+  {
+    name: "spec_care",
+    label: "Bảo quản",
+    max: 160,
+    placeholder: "Lau nhẹ bằng khăn ẩm, không ngâm nước",
+  },
+] as const;
 
 export function ProductEditor({ product }: { product?: Product }) {
   const gallery = product
@@ -260,6 +328,72 @@ export function ProductEditor({ product }: { product?: Product }) {
             defaultValue={product?.description}
           />
         </label>
+        <label htmlFor="category">
+          Chủ đề
+          <NativeSelect
+            id="category"
+            name="category"
+            defaultValue={product?.category ?? ""}
+          >
+            <option value="">Chưa chọn</option>
+            {CATEGORIES.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {category.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <label htmlFor="price">
+          Giá (đồng)
+          <Input
+            id="price"
+            name="price"
+            inputMode="numeric"
+            maxLength={16}
+            placeholder="380000"
+            aria-describedby="price-help"
+            defaultValue={product?.price ?? ""}
+          />
+          <small id="price-help">Để trống nếu chưa muốn hiển thị giá.</small>
+        </label>
+        <label className="checkbox" htmlFor="price-is-from">
+          <Checkbox
+            id="price-is-from"
+            name="price_is_from"
+            defaultChecked={product?.price_is_from}
+          />{" "}
+          Giá khởi điểm (hiển thị “Từ …”)
+        </label>
+        <label htmlFor="badge">
+          Nhãn
+          <NativeSelect
+            id="badge"
+            name="badge"
+            defaultValue={product?.badge ?? ""}
+          >
+            <option value="">Không có</option>
+            {Object.entries(BADGES).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <fieldset className="w-full space-y-3">
+          <legend className="mb-2 font-semibold">Thông tin sản phẩm</legend>
+          {SPEC_FIELDS.map((field) => (
+            <label key={field.name} htmlFor={field.name}>
+              {field.label}
+              <Input
+                id={field.name}
+                name={field.name}
+                maxLength={field.max}
+                placeholder={field.placeholder}
+                defaultValue={product?.[field.name]}
+              />
+            </label>
+          ))}
+        </fieldset>
         <label htmlFor="image">
           Ảnh bìa
           <Input

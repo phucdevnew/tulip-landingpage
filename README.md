@@ -23,13 +23,17 @@ Khi có migration mới, dùng `npx supabase migration up --local`. Chạy `npm 
 
 Xem [hướng dẫn triển khai production](docs/DEPLOY.md) để chạy migration hosted, seed admin và deploy Next.js lên Netlify.
 
-Quản trị hỗ trợ đổi thương hiệu, tiêu đề và giới thiệu trang chủ, tạo/sửa/xóa sản phẩm, xuất bản hoặc đưa về nháp, tải ảnh bìa và album tối đa 8 ảnh JPG/PNG/WebP/AVIF, và nhúng video YouTube/Vimeo công khai qua URL. Tổng dung lượng ảnh mới tối đa 4 MB mỗi lần lưu. Ảnh nằm trong bucket công khai và có thể xem khi biết URL, kể cả ảnh gắn với bản nháp. Dữ liệu sản phẩm nháp chỉ admin truy cập được.
+Giao diện public theo thiết kế minh họa "Tulip — Website sách vải": trang chủ (`/`), danh sách có lọc theo chủ đề, tìm kiếm không dấu, sắp xếp theo giá và phân trang (`/products`), chi tiết sản phẩm (`/products/[slug]`) và câu chuyện thương hiệu (`/about`). Từ 1200px trở xuống trang chủ chuyển sang bố cục mobile với các dải tranh xếp chồng. Website chỉ giới thiệu sản phẩm, không có giỏ hàng; khách liên hệ qua thông tin ở chân trang.
+
+Quản trị hỗ trợ đổi thương hiệu, tiêu đề, giới thiệu và thông tin liên hệ (email, điện thoại, địa chỉ; mục để trống sẽ ẩn khỏi chân trang), tạo/sửa/xóa sản phẩm kèm chủ đề, giá (có tùy chọn "Từ …"), nhãn Mới/Bán chạy và thông số (kích thước, số trang, chất liệu, độ tuổi, bảo quản), xuất bản hoặc đưa về nháp, tải ảnh bìa và album tối đa 8 ảnh JPG/PNG/WebP/AVIF, và nhúng video YouTube/Vimeo công khai qua URL. Tổng dung lượng ảnh mới tối đa 4 MB mỗi lần lưu. Ảnh nằm trong bucket công khai và có thể xem khi biết URL, kể cả ảnh gắn với bản nháp. Dữ liệu sản phẩm nháp chỉ admin truy cập được.
 
 ## Cấu trúc
 
 - `src/app/` chứa route, layout và metadata theo App Router.
-- `src/modules/landing/` chứa trang chủ.
-- `src/modules/catalog/` chứa danh mục, chi tiết, media và truy vấn public.
+- `src/modules/landing/` chứa trang chủ, `src/modules/about/` chứa trang câu chuyện.
+- `src/modules/catalog/` chứa danh mục, chi tiết, chủ đề (`categories.ts`), dữ liệu mẫu (`demo.ts`), media và truy vấn public.
+- `src/modules/site/` chứa header, footer, font và lớp trang trí. `decor-markup.ts` là markup tĩnh (nền thế giới, sinh vật chuyển động, mây) trích từ bản thiết kế; ảnh tương ứng nằm trong `public/tulip/`.
+- `src/app/(public)/tulip.css` chứa toàn bộ style public, gói trong lớp `.tl` để không ảnh hưởng trang quản trị.
 - `src/modules/admin/` chứa màn hình quản trị, kiểm tra quyền và Server Actions.
 - `src/components/ui/` chứa các component shadcn/ui dùng chung. Thêm component từ registry bằng `npx shadcn add <component>`.
 - `src/lib/` chứa cấu hình dùng chung và Supabase clients. `src/proxy.ts` đồng bộ cookie phiên admin.

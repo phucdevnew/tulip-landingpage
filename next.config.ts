@@ -17,6 +17,21 @@ const config: NextConfig = {
     dangerouslyAllowLocalIP: localStorage,
   },
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  // Design assets have content-hash names, so browsers may keep them for a
+  // year. Give a replaced image a new file name instead of overwriting it.
+  async headers() {
+    return [
+      {
+        source: "/tulip/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default config;

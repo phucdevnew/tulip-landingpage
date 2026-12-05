@@ -2,10 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSite } from "@/modules/catalog/queries";
+import { BrandMark } from "@/modules/site/brand";
+import { fontVariables } from "@/modules/site/fonts";
+import { SiteFooter } from "@/modules/site/footer";
+import { KEYWORDS, SEO_DESCRIPTION, SEO_TAGLINE } from "@/modules/site/seo";
+import { SiteNav } from "@/modules/site/site-nav";
+import "./tulip.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand } = await getSite();
-  return { title: { default: brand, template: `%s | ${brand}` } };
+  return {
+    title: { default: `${brand} – ${SEO_TAGLINE}`, template: `%s | ${brand}` },
+    description: SEO_DESCRIPTION,
+    keywords: KEYWORDS,
+    applicationName: brand,
+    openGraph: { siteName: brand, locale: "vi_VN", type: "website" },
+  };
 }
 
 export default async function PublicLayout({
@@ -13,33 +25,24 @@ export default async function PublicLayout({
 }: {
   children: ReactNode;
 }) {
-  const { brand } = await getSite();
+  const site = await getSite();
   return (
-    <>
-      <a className="skip" href="#main">
+    <div className={`tl ${fontVariables}`}>
+      <a className="tl-skip" href="#main">
         Đến nội dung chính
       </a>
-      <header className="header">
-        <div className="shell bar">
-          <Link className="brand" href="/">
-            {brand}
-          </Link>
-          <nav aria-label="Điều hướng chính">
-            <Link href="/products">Sản phẩm</Link>
-          </nav>
-        </div>
+      <header className="tl-header">
+        <Link
+          href="/"
+          className="tl-home"
+          aria-label={`${site.brand} – Trang chủ`}
+        >
+          <BrandMark brand={site.brand} />
+        </Link>
+        <SiteNav />
       </header>
-      <main id="main" className="shell">
-        {children}
-      </main>
-      <footer className="footer">
-        <div className="shell bar">
-          <Link className="brand" href="/">
-            {brand}
-          </Link>
-          <Link href="/products">Danh mục sản phẩm</Link>
-        </div>
-      </footer>
-    </>
+      <main id="main">{children}</main>
+      <SiteFooter site={site} />
+    </div>
   );
 }

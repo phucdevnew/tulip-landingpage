@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sessionClient } from "@/lib/supabase/server";
+import { CATEGORY_SLUGS } from "@/modules/catalog/categories";
 import {
   IMAGE_BUCKET,
   MAX_GALLERY_IMAGES,
@@ -19,10 +20,14 @@ const loginFields = z.object({
   email: z.email().max(254),
   password: z.string().min(1).max(256),
 });
+const optional = (max: number) => z.string().trim().max(max);
 const siteFields = z.object({
   brand: text(80),
   headline: text(120),
-  intro: text(160),
+  intro: text(300),
+  contact_email: optional(254).pipe(z.union([z.literal(""), z.email()])),
+  contact_phone: optional(40),
+  contact_address: optional(200),
 });
 const productFields = z.object({
   slug: text(80).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -31,6 +36,25 @@ const productFields = z.object({
   description: text(10000),
   image_alt: z.string().trim().max(180),
   video_url: z.string().trim().max(500),
+  category: z
+    .union([z.literal(""), z.enum(CATEGORY_SLUGS)])
+    .transform((value) => value || null),
+  // Accepts "380000", "380.000" or "380.000đ"; empty means no price shown.
+  price: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/[.,\s]|đ$/gi, ""))
+    .pipe(z.union([z.literal(""), z.string().regex(/^\d{1,10}$/)]))
+    .transform((value) => (value ? Number(value) : null))
+    .refine((value) => value === null || value <= 1_000_000_000),
+  badge: z
+    .union([z.literal(""), z.enum(["new", "bestseller"])])
+    .transform((value) => value || null),
+  spec_size: optional(80),
+  spec_pages: optional(80),
+  spec_material: optional(80),
+  spec_age: optional(80),
+  spec_care: optional(160),
 });
 const imageTypes = new Map([
   ["image/jpeg", "jpg"],
@@ -74,7 +98,8 @@ export async function saveSite(
 ): Promise<FormState> {
   const db = await requireAdmin();
   const fields = siteFields.safeParse(Object.fromEntries(form));
-  if (!fields.success) return { error: "Kiểm tra lại nội dung trang chủ." };
+  if (!fields.success)
+    return { error: "Kiểm tra lại nội dung trang chủ và email liên hệ." };
   const { data, error } = await db
     .from("site_content")
     .update(fields.data)
@@ -101,7 +126,7 @@ export async function saveProduct(
   if (!parsed.success)
     return {
       error:
-        "Kiểm tra các trường bắt buộc và slug (chữ thường, số, dấu gạch ngang).",
+        "Kiểm tra các trường bắt buộc, slug (chữ thường, số, dấu gạch ngang) và giá (chỉ gồm số).",
     };
   const { video_url, ...fields } = parsed.data;
   const video = video_url ? videoEmbed(video_url) : null;
@@ -168,6 +193,7 @@ export async function saveProduct(
   }
   const values = {
     ...fields,
+    price_is_from: form.has("price_is_from"),
     published: form.has("published"),
     image_path: image,
     gallery_paths: gallery,

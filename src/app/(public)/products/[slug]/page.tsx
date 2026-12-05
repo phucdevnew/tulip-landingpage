@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { findCategory } from "@/modules/catalog/categories";
 import { ProductDetail } from "@/modules/catalog/detail-view";
 import { getProduct, productPhotos } from "@/modules/catalog/queries";
 
@@ -10,14 +11,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) notFound();
   const path = `/products/${product.slug}`;
   const images = productPhotos(product);
+  const label = findCategory(product.category)?.label ?? "Sách vải quiet book";
+  const title = `${product.name} – ${label}`;
+  const description = `${product.summary} ${label} handmade, quiet book an toàn cho bé.`;
   return {
-    title: product.name,
-    description: product.summary,
+    title,
+    description,
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      title: product.name,
-      description: product.summary,
+      title,
+      description,
       url: path,
       locale: "vi_VN",
       images: images.length
