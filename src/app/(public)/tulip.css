@@ -268,6 +268,9 @@
   background: rgb(255 255 255 / 0.6);
   border: 1px solid rgb(255 255 255 / 0.9);
   border-radius: 999px;
+  box-shadow:
+    0 1px 2px rgb(150 60 100 / 0.08),
+    0 8px 24px rgb(150 60 100 / 0.14);
   backdrop-filter: blur(12px);
 }
 
@@ -302,6 +305,9 @@
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 0.85);
   background: rgb(255 255 255 / 0.55);
+  box-shadow:
+    0 1px 2px rgb(150 60 100 / 0.08),
+    0 8px 24px rgb(150 60 100 / 0.14);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -1635,11 +1641,33 @@
   place-items: center;
   overflow: hidden;
   border-radius: 40px;
-  touch-action: pan-y pinch-zoom;
   background:
     radial-gradient(60% 60% at 15% 15%, #f9cbdd 0%, rgb(249 203 221 / 0) 70%),
     radial-gradient(55% 55% at 90% 90%, #fadbe3 0%, rgb(250 219 227 / 0) 70%),
     #f7d3e5;
+}
+
+/* Slides sit side by side in a scroll-snap track: swipe, arrows and keys scroll it. */
+.tl-stage-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tl-stage-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tl-slide {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 
 .tl-stage-art {
@@ -1698,13 +1726,23 @@
   translate: -50% 0;
 }
 
+/* One scrollable row; a partly visible thumbnail hints that there are more. */
 .tl-thumbs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.tl-thumbs::-webkit-scrollbar {
+  display: none;
 }
 
 .tl-thumbs button {
+  flex: 0 0 calc((100% - 48px) / 4.5);
+  scroll-snap-align: start;
   aspect-ratio: 1;
   padding: 0;
   display: grid;
@@ -1722,25 +1760,6 @@
 .tl-thumbs .tl-art {
   width: 76%;
   margin-top: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tl-stage [data-slide="next"] {
-    --slide-offset: 0.7rem;
-    animation: tl-slide 180ms ease-out;
-  }
-
-  .tl-stage [data-slide="previous"] {
-    --slide-offset: -0.7rem;
-    animation: tl-slide 180ms ease-out;
-  }
-}
-
-@keyframes tl-slide {
-  from {
-    opacity: 0.4;
-    transform: translateX(var(--slide-offset));
-  }
 }
 
 .tl-product-info {
@@ -2485,6 +2504,17 @@
   display: block;
 }
 
+/*
+ * Each animated piece of the world is its own small SVG (viewBox = the
+ * piece's bounding box in world coordinates), so the browser composites it
+ * on its own layer instead of repainting a whole 1440×1000 band every frame.
+ * Transforms apply to this box, so "center" is the piece's own centre.
+ */
+.w-fx {
+  position: absolute;
+  overflow: visible;
+}
+
 /* Decor <picture> wrappers only switch sources; keep the image's own layout. */
 .tl-world picture,
 .tl-strip picture {
@@ -2495,9 +2525,8 @@
 .w-river {
   position: absolute;
   z-index: 1;
+  /* Width and margin-left come from river.tsx (each river's own stretch). */
   left: 50%;
-  width: 1440px;
-  margin-left: -720px;
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-size: 100% 100%;
@@ -2507,10 +2536,9 @@
 }
 
 .w-river-layer {
+  /* Insets and transform-origin come from river.tsx (layerBox). */
   position: absolute;
-  inset: -200px -340px;
   background-repeat: repeat;
-  will-change: transform;
   animation: w-river 3s linear infinite;
 }
 
@@ -2554,7 +2582,8 @@
 
 /* Set by PauseOffscreen while a decorative layer is out of view. */
 .tl [data-off],
-.tl [data-off] * {
+.tl [data-off] *,
+.tl [data-off] *::before {
   animation-play-state: paused;
 }
 
@@ -2842,38 +2871,69 @@
   }
 }
 
-/* Butterfly, bird, bunny, hedgehog, frog and snail sprite sheets. */
+/*
+ * Butterfly, bird and ladybug sprite sheets. The element clips one frame and
+ * its ::before carries the whole strip, slid frame by frame with `transform`:
+ * the strip is drawn once and the compositor moves it, instead of repainting
+ * (and re-running the element's colour filter) on every frame.
+ * Timing is set on the element (also inline) and inherited by the strip.
+ */
+.bfs,
+.birdf,
+.walkf {
+  position: relative;
+  overflow: hidden;
+  animation-name: none;
+}
+
+.bfs::before,
+.birdf::before,
+.walkf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--sprite) 0 0 / 100% 100% no-repeat;
+  animation: sprite-strip 1s linear infinite;
+  animation-duration: inherit;
+  animation-delay: inherit;
+}
+
+@keyframes sprite-strip {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 .bfs {
+  --sprite: url(/tulip/ee3d85bb0e6d8b92fc53e48f710140e1.webp);
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  background:
-    url(/tulip/ee3d85bb0e6d8b92fc53e48f710140e1.webp) 0 0 / 600% 100% no-repeat;
   filter: drop-shadow(0 3px 3px rgb(150 60 100 / 0.18));
-  animation: bflap 0.4s steps(6) infinite;
+  animation-duration: 0.4s;
 }
 
-@keyframes bflap {
-  to {
-    background-position: 120% 0;
-  }
+.bfs::before {
+  width: 600%;
+  animation-timing-function: steps(6);
 }
 
 .birdf {
+  --sprite: url(/tulip/82f5b5e43b311f4b751f10aff480166a.webp);
   display: block;
   width: 40px;
   height: 32px;
-  background:
-    url(/tulip/82f5b5e43b311f4b751f10aff480166a.webp) 0 0 / 800% 100% no-repeat;
-  animation: birdf 0.64s steps(8) infinite;
+  animation-duration: 0.64s;
 }
 
-@keyframes birdf {
-  to {
-    background-position: 114.2857% 0;
-  }
+.birdf::before {
+  width: 800%;
+  animation-timing-function: steps(8);
 }
 
+/* Bunny, hedgehog, frog and snail sprite sheets. */
 .bunwalk {
   position: absolute;
   z-index: 2;
@@ -3085,61 +3145,76 @@
   }
 }
 
-/* Ladybugs crawling around the featured heading. */
+/*
+ * Ladybugs crawling around the featured heading. `.crawl2` covers the
+ * heading, so percentages in its translate are the heading's size; it only
+ * moves (transform, no layout), and `.crawl2-bug` turns the bug.
+ */
 .crawl2 {
   position: absolute;
-  top: -20px;
-  left: -12px;
-  width: 24px;
-  height: 22px;
+  inset: 0;
   pointer-events: none;
   animation: crawl2 36s linear infinite;
 }
 
 @keyframes crawl2 {
   0% {
-    left: -12px;
-    top: -20px;
-    transform: rotate(90deg);
+    transform: translate(-12px, -20px);
   }
   45% {
-    left: calc(100% - 12px);
-    top: -20px;
-    transform: rotate(90deg);
+    transform: translate(calc(100% - 12px), -20px);
   }
   46.5% {
-    left: calc(100% + 4px);
-    top: -6px;
-    transform: rotate(180deg);
+    transform: translate(calc(100% + 4px), -6px);
   }
   49% {
-    left: calc(100% + 4px);
-    top: calc(100% - 18px);
-    transform: rotate(180deg);
+    transform: translate(calc(100% + 4px), calc(100% - 18px));
   }
   50.5% {
-    left: calc(100% - 12px);
-    top: calc(100% - 2px);
-    transform: rotate(270deg);
+    transform: translate(calc(100% - 12px), calc(100% - 2px));
   }
   95.5% {
-    left: -12px;
-    top: calc(100% - 2px);
-    transform: rotate(270deg);
+    transform: translate(-12px, calc(100% - 2px));
   }
   97% {
-    left: -28px;
-    top: calc(100% - 18px);
-    transform: rotate(360deg);
+    transform: translate(-28px, calc(100% - 18px));
   }
   98.5% {
-    left: -28px;
-    top: -6px;
+    transform: translate(-28px, -6px);
+  }
+  100% {
+    transform: translate(-12px, -20px);
+  }
+}
+
+.crawl2-bug {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 22px;
+  animation: crawl2-turn 36s linear infinite;
+  animation-delay: inherit;
+}
+
+@keyframes crawl2-turn {
+  0%,
+  45% {
+    transform: rotate(90deg);
+  }
+  46.5%,
+  49% {
+    transform: rotate(180deg);
+  }
+  50.5%,
+  95.5% {
+    transform: rotate(270deg);
+  }
+  97%,
+  98.5% {
     transform: rotate(360deg);
   }
   100% {
-    left: -12px;
-    top: -20px;
     transform: rotate(450deg);
   }
 }
@@ -3148,14 +3223,12 @@
   display: block;
   width: 24px;
   height: 22px;
-  background: 0 0 / 800% 100% no-repeat;
-  animation: walkf 0.7s steps(8) infinite;
+  animation-duration: 0.7s;
 }
 
-@keyframes walkf {
-  to {
-    background-position: 114.2857% 0;
-  }
+.walkf::before {
+  width: 800%;
+  animation-timing-function: steps(8);
 }
 
 /* Fireflies. */

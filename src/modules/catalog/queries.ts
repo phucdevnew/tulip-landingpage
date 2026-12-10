@@ -6,7 +6,7 @@ import type { Product } from "@/lib/supabase/database";
 import { publicClient } from "@/lib/supabase/server";
 import { CATEGORIES } from "./categories";
 import { demoArt, demoProducts, demoSite } from "./demo";
-import { IMAGE_BUCKET } from "./media";
+import { HOME_SLOTS, IMAGE_BUCKET } from "./media";
 
 export const CATALOG_TAG = "catalog";
 export const SITE_TAG = "site-content";
@@ -115,8 +115,15 @@ export function productPhotos(product: Product): Photo[] {
   });
 }
 
-/** The newest product of each theme first, then the newest of the rest. */
-export function pickFeatured(products: Product[], count = 4) {
+/**
+ * The products the admin pinned to the homepage, by slot. With none pinned:
+ * the newest product of each theme first, then the newest of the rest.
+ */
+export function pickFeatured(products: Product[], count = HOME_SLOTS) {
+  const pinned = products
+    .filter((product) => product.home_position !== null)
+    .sort((a, b) => (a.home_position ?? 0) - (b.home_position ?? 0));
+  if (pinned.length) return pinned.slice(0, count);
   const picked = CATEGORIES.flatMap(({ slug }) => {
     const product = products.find((item) => item.category === slug);
     return product ? [product] : [];

@@ -138,6 +138,8 @@ export const demoProducts: Product[] = items.map((item) => ({
   image_path: null,
   image_alt: "",
   gallery_paths: [],
+  card_color: null,
+  home_position: null,
   video_url: null,
   published: true,
   updated_at: "2026-12-04",

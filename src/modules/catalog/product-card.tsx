@@ -47,16 +47,15 @@ export function ProductCard({
   const category = findCategory(product.category);
   const price = formatPrice(product);
   const badges = variant !== "related";
+  // The admin's colour wins; featured cards otherwise use their theme's tint.
+  const well =
+    product.card_color ?? (variant === "featured" ? category?.well : undefined);
   return (
     <article className={`tl-card tl-card-${variant}`}>
       <Link href={`/products/${product.slug}`} className="tl-card-link">
         <div
           className="tl-card-well"
-          style={
-            variant === "featured" && category
-              ? { background: category.well }
-              : undefined
-          }
+          style={well ? { background: well } : undefined}
         >
           {badges && product.badge === "new" && (
             <span className="tl-badge">{BADGES.new}</span>

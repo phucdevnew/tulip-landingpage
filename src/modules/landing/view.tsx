@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CATEGORIES } from "@/modules/catalog/categories";
 import { ProductCard } from "@/modules/catalog/product-card";
 import { getProducts, getSite, pickFeatured } from "@/modules/catalog/queries";
@@ -58,13 +58,17 @@ function SectionHead({
               aria-hidden="true"
               style={{ animationDelay: `${index * -18}s` }}
             >
-              <span
-                className="walkf"
-                style={{
-                  backgroundImage: `url(${src})`,
-                  animationDelay: `${index * -0.3}s`,
-                }}
-              />
+              <span className="crawl2-bug">
+                <span
+                  className="walkf"
+                  style={
+                    {
+                      "--sprite": `url(${src})`,
+                      animationDelay: `${index * -0.3}s`,
+                    } as CSSProperties
+                  }
+                />
+              </span>
             </span>
           ))}
       </h2>

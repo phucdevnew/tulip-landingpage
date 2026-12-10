@@ -16,6 +16,10 @@ export type Product = {
   price: number | null;
   price_is_from: boolean;
   badge: BadgeKey | null;
+  /** Lowercase `#rrggbb`, or null for the default card background. */
+  card_color: string | null;
+  /** Slot 1-4 in the homepage featured grid, or null when not pinned. */
+  home_position: number | null;
   spec_size: string;
   spec_pages: string;
   spec_material: string;

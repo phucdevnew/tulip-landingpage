@@ -8,6 +8,10 @@ import type { CSSProperties } from "react";
  * inside the water and skips bridges and trees. Inside, two tiled layers of
  * small wavy highlights slide downstream at different speeds. Only
  * `transform` is animated, so the browser can move them without repainting.
+ *
+ * Each box spans only its river's own stretch, and each layer is just large
+ * enough to cover that box while rotated and sliding (see `layerBox`), so the
+ * composited layers stay small.
  */
 
 type River = {
@@ -79,6 +83,44 @@ const RIVERS: River[] = [
   },
 ];
 
+const WORLD_WIDTH = 1440;
+/** Clearance around the centreline for the stroke's half width and blur. */
+const edge = (river: River) => river.width / 2 + 12;
+
+/** Horizontal extent of the river's box, clamped to the world. */
+function riverSpan(river: River) {
+  const xs = (river.path.match(/[ML]-?[\d.]+/g) ?? []).map((point) =>
+    Number(point.slice(1)),
+  );
+  const left = Math.max(0, Math.floor(Math.min(...xs) - edge(river)));
+  const right = Math.min(WORLD_WIDTH, Math.ceil(Math.max(...xs) + edge(river)));
+  return { left, width: right - left };
+}
+
+/**
+ * Insets for a layer that, rotated by the river's angle about the box centre
+ * and slid up to one tile upstream, still covers the whole box.
+ */
+function layerBox(width: number, height: number, angle: number, tile: number) {
+  const rad = (Math.abs(angle) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const x = Math.ceil((width * cos + height * sin - width) / 2) + 4;
+  const y = Math.ceil((width * sin + height * cos - height) / 2) + 4;
+  return {
+    top: -y,
+    bottom: -y,
+    left: -x,
+    right: -(x + tile),
+    transformOrigin: `${x + width / 2}px ${y + height / 2}px`,
+  };
+}
+
+const LAYERS = [
+  { tile: 300, duration: "6s" },
+  { tile: 160, duration: "2.6s" },
+] as const;
+
 const svg = (body: string, attrs: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' ${attrs}>${body}</svg>`,
@@ -106,11 +148,11 @@ const SHEEN = svg(
   "width='300' height='30'",
 );
 
-function riverMask(river: River) {
+function riverMask(river: River, left: number, width: number) {
   return svg(
     "<filter id='b' x='-5%' y='-50%' width='110%' height='200%'><feGaussianBlur stdDeviation='3.5'/></filter>" +
       `<path d='${river.path}' fill='none' stroke='#fff' stroke-width='${river.width}' stroke-linecap='round' stroke-linejoin='round' filter='url(#b)'/>`,
-    `viewBox='0 ${river.top} 1440 ${river.height}' width='1440' height='${river.height}' preserveAspectRatio='none'`,
+    `viewBox='${left} ${river.top} ${width} ${river.height}' width='${width}' height='${river.height}' preserveAspectRatio='none'`,
   );
 }
 
@@ -118,7 +160,8 @@ export function RiverShimmer() {
   return (
     <div className="tl-world" aria-hidden="true">
       {RIVERS.map((river) => {
-        const mask = riverMask(river);
+        const { left, width } = riverSpan(river);
+        const mask = riverMask(river, left, width);
         return (
           <div
             key={river.top}
@@ -127,38 +170,34 @@ export function RiverShimmer() {
               {
                 top: river.top,
                 height: river.height,
+                width,
+                marginLeft: left - WORLD_WIDTH / 2,
                 maskImage: mask,
                 WebkitMaskImage: mask,
                 "--angle": `${river.angle}deg`,
               } as CSSProperties
             }
           >
-            <span
-              className="w-river-layer"
-              style={
-                {
-                  backgroundImage: SHEEN,
-                  "--tile": "300px",
-                  animationDuration: "6s",
-                } as CSSProperties
-              }
-            />
-            <span
-              className="w-river-layer"
-              style={
-                {
-                  backgroundImage: RIPPLES,
-                  "--tile": "160px",
-                  animationDuration: "2.6s",
-                } as CSSProperties
-              }
-            />
+            {LAYERS.map(({ tile, duration }) => (
+              <span
+                key={tile}
+                className="w-river-layer"
+                style={
+                  {
+                    ...layerBox(width, river.height, river.angle, tile),
+                    backgroundImage: tile === 300 ? SHEEN : RIPPLES,
+                    "--tile": `${tile}px`,
+                    animationDuration: duration,
+                  } as CSSProperties
+                }
+              />
+            ))}
             {river.glints.map(([x, y], index) => (
               <span
                 key={`${x}-${y}`}
                 className="w-glint"
                 style={{
-                  left: x,
+                  left: x - left,
                   top: y - river.top,
                   animationDelay: `${index * -0.7}s`,
                 }}
