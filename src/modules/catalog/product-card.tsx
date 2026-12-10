@@ -1,61 +1,89 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
 import type { Product } from "@/lib/supabase/database";
+import { ArrowRight, Crown } from "@/modules/site/icons";
+import { BADGES, findCategory, formatPrice } from "./categories";
 import { productPhotos } from "./queries";
 
-export function ProductPhoto({
-  photo,
+/** The product's first photo, or its theme illustration when it has none. */
+export function ProductArt({
+  product,
+  sizes,
 }: {
-  photo?: { url: string; alt: string };
+  product: Product;
+  sizes: string;
 }) {
+  const src =
+    productPhotos(product)[0]?.url ?? findCategory(product.category)?.art;
+  if (!src) return <span className="tl-art" />;
+  const vector = src.endsWith(".svg");
   return (
-    <div className="product-photo">
-      {photo ? (
-        <Image
-          src={photo.url}
-          alt={photo.alt}
-          fill
-          sizes="(max-width: 720px) 100vw, 360px"
-        />
-      ) : (
-        <span aria-hidden="true" className="petal" />
-      )}
-    </div>
+    <span className={vector ? "tl-art" : "tl-art tl-art-photo"}>
+      <Image src={src} alt="" fill sizes={sizes} />
+    </span>
   );
 }
 
-export function ProductGrid({
-  products,
-  heading: Heading = "h2",
+export function BestsellerBadge() {
+  return (
+    <span className="tl-best">
+      <Crown />
+      {BADGES.bestseller}
+    </span>
+  );
+}
+
+type Variant = "featured" | "listing" | "related";
+
+export function ProductCard({
+  product,
+  variant,
+  heading: Heading = "h3",
 }: {
-  products: Product[];
+  product: Product;
+  variant: Variant;
   heading?: "h2" | "h3";
 }) {
-  if (!products.length)
-    return (
-      <p className="muted">Danh mục sẽ được cập nhật khi có sản phẩm mới.</p>
-    );
+  const category = findCategory(product.category);
+  const price = formatPrice(product);
+  const badges = variant !== "related";
+  // The admin's colour wins; featured cards otherwise use their theme's tint.
+  const well =
+    product.card_color ?? (variant === "featured" ? category?.well : undefined);
   return (
-    <ul className="product-grid">
-      {products.map((product) => (
-        <li key={product.id}>
-          <Link
-            className="group product-card"
-            href={`/products/${product.slug}`}
-          >
-            <Card className="h-full gap-0 overflow-hidden py-0 transition-shadow group-hover:shadow-md">
-              <ProductPhoto photo={productPhotos(product)[0]} />
-              <CardContent className="space-y-1 p-4">
-                <Heading className="m-0 text-lg font-semibold">
-                  {product.name}
-                </Heading>
-                <p className="m-0 text-muted-foreground">{product.summary}</p>
-              </CardContent>
-            </Card>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <article className={`tl-card tl-card-${variant}`}>
+      <Link href={`/products/${product.slug}`} className="tl-card-link">
+        <div
+          className="tl-card-well"
+          style={well ? { background: well } : undefined}
+        >
+          {badges && product.badge === "new" && (
+            <span className="tl-badge">{BADGES.new}</span>
+          )}
+          <ProductArt
+            product={product}
+            sizes="(max-width: 860px) 40vw, 240px"
+          />
+        </div>
+        <div className="tl-card-body">
+          {category && <span className="tl-eyebrow">{category.name}</span>}
+          <Heading className="tl-card-title">{product.name}</Heading>
+          {variant === "listing" && (
+            <p className="tl-card-summary">{product.summary}</p>
+          )}
+          {(price || variant === "featured") && (
+            <div className="tl-card-foot">
+              <span className="tl-price">{price}</span>
+              {variant === "featured" && (
+                <span className="tl-go" aria-hidden="true">
+                  <ArrowRight />
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </Link>
+      {badges && product.badge === "bestseller" && <BestsellerBadge />}
+    </article>
   );
 }

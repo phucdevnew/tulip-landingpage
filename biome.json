@@ -6,11 +6,20 @@
       "!!.next",
       "!!node_modules",
       "!next-env.d.ts",
-      "!package-lock.json"
+      "!package-lock.json",
+      "!public/tulip"
     ]
   },
   "formatter": { "indentStyle": "space" },
   "css": { "parser": { "tailwindDirectives": true } },
   "linter": { "rules": { "preset": "recommended" } },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "overrides": [
+    {
+      "includes": ["**/tulip.css"],
+      "linter": {
+        "rules": { "style": { "noDescendingSpecificity": "off" } }
+      }
+    }
+  ]
 }

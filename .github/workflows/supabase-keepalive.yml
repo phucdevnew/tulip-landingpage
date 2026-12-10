@@ -1,12 +1,16 @@
 # Supabase Free pauses a project after 7 days without enough activity.
-# Once a day, read one row of public site content through the REST API so the
-# database sees real traffic. Uses the public (publishable) key, which only
-# has the read access visitors already have.
+# Twice a day, send a handful of real requests through the public API so the
+# project sees traffic on the database, Storage and Auth: read the homepage
+# content, list and count published products, download one product image and
+# check Auth health. Uses the public (publishable) key, which only has the read
+# access visitors already have. Running twice a day means one skipped or
+# delayed GitHub schedule still leaves the project active.
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 2 * * *" # daily, 09:17 Vietnam time
+    - cron: "17 2 * * *" # 09:17 Vietnam time
+    - cron: "17 14 * * *" # 21:17 Vietnam time
   workflow_dispatch: # run by hand from the Actions tab
 
 permissions: {}
@@ -14,9 +18,9 @@ permissions: {}
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      - name: Query site_content
+      - name: Query Supabase
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
@@ -25,7 +29,49 @@ jobs:
             echo "Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets." >&2
             exit 1
           fi
-          curl --fail --silent --show-error --max-time 30 \
+          SUPABASE_URL="${SUPABASE_URL%/}"
+          failures=0
+
+          # call NAME PATH [extra curl args...]: GET with the public key, retry
+          # transient errors, print the body (or headers for HEAD requests).
+          call() {
+            local name="$1" path="$2"; shift 2
+            echo "::group::$name"
+            if curl --fail --silent --show-error --max-time 30 \
+                --retry 3 --retry-delay 10 --retry-all-errors \
+                --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+                "$@" "$SUPABASE_URL$path"; then
+              echo; echo "OK: $name"
+            else
+              echo; echo "::error::$name failed"
+              failures=$((failures + 1))
+            fi
+            echo "::endgroup::"
+          }
+
+          call "Homepage content" "/rest/v1/site_content?select=*"
+          call "Published products" \
+            "/rest/v1/products?select=id,slug,name,category,price,image_path&order=updated_at.desc&limit=5"
+          call "Product count" "/rest/v1/products?select=id" \
+            --head --header "Prefer: count=exact" --header "Range: 0-0"
+          call "Products by category" \
+            "/rest/v1/products?select=category&category=not.is.null&limit=20"
+          call "Auth health" "/auth/v1/health"
+
+          # Download one public product image so Storage sees a request too.
+          image_path="$(curl --silent --max-time 30 \
             --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            "$SUPABASE_URL/rest/v1/site_content?select=id&limit=1"
-          echo
+            "$SUPABASE_URL/rest/v1/products?select=image_path&image_path=not.is.null&limit=1" \
+            | jq -r '.[0].image_path // empty')"
+          if [ -n "$image_path" ]; then
+            call "Product image" "/storage/v1/object/public/product-images/$image_path" \
+              --output /dev/null --write-out "HTTP %{http_code}, %{size_download} bytes"
+          else
+            echo "No product image to download; skipped the Storage request."
+          fi
+
+          if [ "$failures" -gt 0 ]; then
+            echo "::error::$failures Supabase request(s) failed"
+            exit 1
+          fi
+          echo "All Supabase requests succeeded."

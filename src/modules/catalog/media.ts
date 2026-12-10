@@ -42,4 +42,8 @@ export function videoEmbed(input: string) {
 
 export const IMAGE_BUCKET = "product-images";
 export const MAX_GALLERY_IMAGES = 8;
+/** The main image plus the rest of the album. */
+export const MAX_PRODUCT_PHOTOS = MAX_GALLERY_IMAGES + 1;
 export const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024;
+/** Slots in the homepage featured grid (four columns on desktop). */
+export const HOME_SLOTS = 4;

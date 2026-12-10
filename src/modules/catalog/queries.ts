@@ -2,46 +2,14 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { supabaseConfig } from "@/lib/supabase/config";
-import type { Product, SiteContent } from "@/lib/supabase/database";
+import type { Product } from "@/lib/supabase/database";
 import { publicClient } from "@/lib/supabase/server";
-import { IMAGE_BUCKET } from "./media";
+import { CATEGORIES } from "./categories";
+import { demoArt, demoProducts, demoSite } from "./demo";
+import { HOME_SLOTS, IMAGE_BUCKET } from "./media";
 
 export const CATALOG_TAG = "catalog";
 export const SITE_TAG = "site-content";
-
-const demoSite: SiteContent = {
-  id: 1,
-  brand: "Tulip",
-  headline: "Khám phá bộ sưu tập Tulip",
-  intro: "Xem các sản phẩm và tìm hiểu chi tiết trước khi lựa chọn.",
-  updated_at: "2026-12-02",
-};
-
-const demo: Product[] = [
-  {
-    slug: "tulip-mau-hong",
-    name: "Tulip hồng",
-    summary: "Sản phẩm mẫu với tông hồng dịu.",
-    description:
-      "Nội dung minh họa cho trang chi tiết sản phẩm. Sau khi kết nối Supabase, bạn có thể tạo và xuất bản sản phẩm từ trang quản trị.",
-  },
-  {
-    slug: "tulip-mau-trang",
-    name: "Tulip trắng",
-    summary: "Sản phẩm mẫu với tông trắng nhẹ.",
-    description:
-      "Đây là dữ liệu mẫu dùng để xem trước bố cục danh mục và trang chi tiết.",
-  },
-].map((item) => ({
-  ...item,
-  id: item.slug,
-  image_path: null,
-  image_alt: "",
-  gallery_paths: [],
-  video_url: null,
-  published: true,
-  updated_at: "2026-12-02",
-}));
 
 export const getSite = cache(
   unstable_cache(
@@ -56,7 +24,7 @@ export const getSite = cache(
       if (error) throw new Error("Could not load site content.");
       return data;
     },
-    ["site-content"],
+    ["site-content-v2"],
     { tags: [SITE_TAG], revalidate: 300 },
   ),
 );
@@ -65,7 +33,7 @@ export const getProducts = cache(
   unstable_cache(
     async () => {
       const db = publicClient();
-      if (!db) return demo;
+      if (!db) return demoProducts;
       const pageSize = 500;
       const products: Product[] = [];
       for (let offset = 0; ; offset += pageSize) {
@@ -81,7 +49,7 @@ export const getProducts = cache(
         if (data.length < pageSize) return products;
       }
     },
-    ["published-products"],
+    ["published-products-v2"],
     { tags: [CATALOG_TAG], revalidate: 300 },
   ),
 );
@@ -92,7 +60,8 @@ export const getProduct = cache(
       if (slug.length > 80 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
         return null;
       const db = publicClient();
-      if (!db) return demo.find((product) => product.slug === slug) ?? null;
+      if (!db)
+        return demoProducts.find((product) => product.slug === slug) ?? null;
       const { data, error } = await db
         .from("products")
         .select("*")
@@ -102,7 +71,7 @@ export const getProduct = cache(
       if (error) throw new Error("Could not load this product.");
       return data;
     },
-    ["published-product"],
+    ["published-product-v2"],
     { tags: [CATALOG_TAG], revalidate: 300 },
   ),
 );
@@ -117,7 +86,20 @@ export function productImage(path: string | null) {
   ).href;
 }
 
-export function productPhotos(product: Product) {
+export type Photo = { path: string; url: string; alt: string };
+
+export function productPhotos(product: Product): Photo[] {
+  if (!supabaseConfig()) {
+    return (demoArt[product.slug] ?? []).map(({ url, alt }, index) => ({
+      path: url,
+      url,
+      alt:
+        alt ??
+        (index === 0
+          ? `Minh họa sách vải ${product.name}`
+          : `${product.name} – ảnh ${index + 1}`),
+    }));
+  }
   const paths = [
     ...(product.image_path ? [product.image_path] : []),
     ...(product.gallery_paths ?? []),
@@ -131,4 +113,34 @@ export function productPhotos(product: Product) {
         : `${product.name} – ảnh ${index + 1}`;
     return [{ path, url, alt }];
   });
+}
+
+/**
+ * The products the admin pinned to the homepage, by slot. With none pinned:
+ * the newest product of each theme first, then the newest of the rest.
+ */
+export function pickFeatured(products: Product[], count = HOME_SLOTS) {
+  const pinned = products
+    .filter((product) => product.home_position !== null)
+    .sort((a, b) => (a.home_position ?? 0) - (b.home_position ?? 0));
+  if (pinned.length) return pinned.slice(0, count);
+  const picked = CATEGORIES.flatMap(({ slug }) => {
+    const product = products.find((item) => item.category === slug);
+    return product ? [product] : [];
+  });
+  const rest = products.filter((product) => !picked.includes(product));
+  return [...picked, ...rest].slice(0, count);
+}
+
+/** Other products, same theme first. */
+export function relatedProducts(product: Product, products: Product[]) {
+  const others = products.filter((item) => item.id !== product.id);
+  return [
+    ...others.filter(
+      (item) => item.category && item.category === product.category,
+    ),
+    ...others.filter(
+      (item) => !item.category || item.category !== product.category,
+    ),
+  ].slice(0, 4);
 }
