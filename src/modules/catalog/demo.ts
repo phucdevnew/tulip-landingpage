@@ -149,35 +149,35 @@ const art = (hash: string) => `/tulip/${hash}`;
 
 export const demoArt: Record<string, Array<{ url: string; alt?: string }>> = {
   "ngoi-nha-bup-be-xinh": [
-    { url: art("2d8041ae19f69117e74544be66679f6c.svg") },
+    { url: art("cc9f5b0d239c0e159340b4de81488857.svg") },
     {
-      url: art("c943a1dae6e9feb62732ea7f04adcc31.svg"),
+      url: art("cff7fe21b3d726e847068ab2ae8ca1a1.svg"),
       alt: "Trang phòng ngủ và tủ váy của búp bê",
     },
     {
-      url: art("eb1fffc6fa9cab50e6c24c9d5a62752f.svg"),
+      url: art("85f17ad14de31831d8319d6ff9bbbb23.svg"),
       alt: "Trang nhà bếp và bữa tiệc",
     },
     {
-      url: art("922cfaa0b7e1a25ca6bce6f8605ca745.svg"),
+      url: art("0acae42f68d51b9a131a4df0e893aac9.svg"),
       alt: "Trang phòng khách và phòng tắm",
     },
     {
-      url: art("7fd8a3e0262975ab8abbbe5060c26580.svg"),
+      url: art("2b76f22efd015d2874702192b4bcecde.svg"),
       alt: "Trang khu vườn và giờ đi ngủ",
     },
   ],
-  "mot-ngay-cua-bup-be": [{ url: art("9fe9235d31610110bdf5341f30b81b0f.svg") }],
-  "lau-dai-cong-chua": [{ url: art("72bab66c6382b283f0a567cae36552ce.svg") }],
+  "mot-ngay-cua-bup-be": [{ url: art("d218f9aa1b45bb8a3c6ad0fb51855f39.svg") }],
+  "lau-dai-cong-chua": [{ url: art("949c5de3e660f087abb34c1971fe7568.svg") }],
   "vu-hoi-trong-lau-dai": [
-    { url: art("cc6415b66501c81fd0fd984279354ec2.svg") },
+    { url: art("cd01c9db1c2945b12883e6deb4d5a4d8.svg") },
   ],
-  "tu-vay-cua-bup-be": [{ url: art("598699b22ac0d092bb9f9ed0bef329e9.svg") }],
-  "tiem-may-ti-hon": [{ url: art("505aaabf63d49c361c302f40f747ca9b.svg") }],
+  "tu-vay-cua-bup-be": [{ url: art("966038b2c2c5d7167f13b9680cf21d17.svg") }],
+  "tiem-may-ti-hon": [{ url: art("b622cad905f2e155e2554417b30dc492.svg") }],
   "sach-vai-mang-ten-be": [
-    { url: art("d76b55894ae6d1f7d4ca88c2f6de9ee1.svg") },
+    { url: art("83419eca588a43dcfa36e26ec378fa7f.svg") },
   ],
   "album-gia-dinh-bang-vai": [
-    { url: art("318a67b8b4515d32623d120bd3c2f555.svg") },
+    { url: art("bdfffe8c15f95adfe7c2a8bd56295c68.svg") },
   ],
 };

@@ -945,10 +945,11 @@
   padding-top: 30px;
 }
 
+/* The shadow is a box-shadow on the card, not a `filter: drop-shadow` here:
+   iOS Safari renders a filtered block of this size into one bitmap and runs
+   out of memory, leaving the rest of the page blank before the tab reloads. */
 .tl-story-sticker {
   transform: rotate(-0.6deg);
-  filter: drop-shadow(0 3px 0 #efcfdb)
-    drop-shadow(0 22px 40px rgb(150 60 100 / 0.2));
 }
 
 .tl-story {
@@ -964,6 +965,9 @@
   outline-color: #fff9f3;
   outline-width: 6px;
   outline-offset: -12px;
+  box-shadow:
+    0 3px 0 #efcfdb,
+    0 22px 40px rgb(150 60 100 / 0.2);
 }
 
 .tl-story-art {
@@ -2480,7 +2484,78 @@
   .tl-process-head h2 {
     max-width: 16ch;
   }
+}
 
+/* Below 1100px the four steps no longer fit on one row, so the horizontal
+   timeline becomes a vertical one: numbers on the left joined by a dashed
+   line, text beside them. */
+@media (max-width: 1099px) {
+  .tl-steps-wrap {
+    margin-top: 32px;
+  }
+
+  .tl-steps-line {
+    display: none;
+  }
+
+  .tl-steps-icon {
+    position: relative;
+    left: 0;
+    width: 56px;
+    height: 56px;
+    margin: 0 0 14px 4px;
+  }
+
+  .tl-steps {
+    padding: 0;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .tl-steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 16px;
+    row-gap: 4px;
+    align-items: start;
+  }
+
+  .tl-steps li:not(:last-child)::before,
+  .tl-steps li:first-child::after {
+    content: "";
+    position: absolute;
+    left: 30.5px;
+    border-left: 3px dashed rgb(123 45 107 / 0.35);
+  }
+
+  /* From this number down to the next one. */
+  .tl-steps li:not(:last-child)::before {
+    top: 64px;
+    bottom: -24px;
+  }
+
+  /* From the scissors icon down to the first number. */
+  .tl-steps li:first-child::after {
+    top: -14px;
+    height: 14px;
+  }
+
+  .tl-step-number {
+    grid-row: 1 / span 2;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .tl-steps h3 {
+    padding-top: 8px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 860px) {
   .tl-manifesto {
     padding-block: 48px;
   }
