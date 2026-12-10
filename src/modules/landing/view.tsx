@@ -143,7 +143,7 @@ export async function Landing() {
         <div className="tl-story-sticker">
           <div className="tl-story felt tl-pinked">
             <Image
-              src="/tulip/4622f1a6e1ef801309e1d3d7f9dfe38a.svg"
+              src="/tulip/d513c8df5542681f9ac7bbbca9bf06ca.svg"
               alt="Ba trang sách nỉ: phòng khách, phòng tắm và khu vườn, mỗi trang có một búp bê nỉ"
               width={600}
               height={300}

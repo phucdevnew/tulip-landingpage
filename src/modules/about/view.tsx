@@ -8,27 +8,27 @@ const art = (file: string) => `/tulip/${file}`;
 
 const VALUES = [
   {
-    image: art("6cc99e6344ee266b72ff6ec9b5eac296.svg"),
+    image: art("2577bbc26533c97acc7d992f2bc251da.svg"),
     alt: "Trang sách nỉ tiệm váy với mái hiên sọc, búp bê, mũ và túi rời để dán",
-    icon: art("9637f34dbded64b72e2f85510057f02b.svg"),
+    icon: art("191df85e77631d06ac0c33bc13f82d38.svg"),
     tilt: "-2.5deg",
     color: "#E0577F",
     title: "Một thế giới nhỏ được tạo nên bằng yêu thương",
     text: "Mọi thứ bắt đầu từ những mảnh vải nỉ đầy màu sắc. Một chiếc váy xinh, một ô cửa nhỏ, một căn phòng ấm áp… Từng chi tiết được cắt ghép bằng tay, dần trở thành một thế giới nhỏ đang chờ bé đến khám phá.",
   },
   {
-    image: art("6f5f97d46904e1f8ea7d28803505f995.svg"),
+    image: art("cff7fe21b3d726e847068ab2ae8ca1a1.svg"),
     alt: "Trang sách nỉ phòng ngủ có búp bê và tủ váy với những chiếc váy rời để dán",
-    icon: art("1fce55049b82184e1b409e6277ef5154.svg"),
+    icon: art("2681b45b6250a3bbc3fc57d4a77835cf.svg"),
     tilt: "2deg",
     color: "#B0477A",
     title: "Mỗi em bé là một người kể chuyện",
     text: "Hôm nay, bé là cô công chúa đang chọn chiếc váy yêu thích. Ngày mai, bé lại trở thành chủ nhân của một căn nhà nhỏ. Không có kịch bản viết sẵn, cũng chẳng có đúng hay sai. Chỉ có trí tưởng tượng hồn nhiên của bé tự do viết tiếp những câu chuyện của riêng mình.",
   },
   {
-    image: art("bf45daeb3a5cd050952703b5d544c5da.svg"),
+    image: art("85f17ad14de31831d8319d6ff9bbbb23.svg"),
     alt: "Trang sách nỉ nhà bếp có tủ lạnh mở đầy đồ ăn và bàn tiệc sinh nhật",
-    icon: art("d1c520a57527acac83cc8054b0fe93bc.svg"),
+    icon: art("477918ddbaf04819d89ccb39d0df4190.svg"),
     tilt: "-1.5deg",
     color: "#C2553B",
     title: "Cất giữ những ngày thơ bé",
@@ -123,7 +123,7 @@ export function About() {
           <div className="tl-about-arch felt" />
           <Image
             className="sticker tl-about-book"
-            src={art("4f77600615fc7e79b33d8a5acb5b2663.svg")}
+            src={art("d05de81ce6a4eee2dfcf2b3a0fbf5fc9.svg")}
             alt="Bìa sách nỉ Tulip với bông hoa tulip cắt dán"
             width={390}
             height={420}
@@ -158,7 +158,7 @@ export function About() {
             Không màn hình
           </span>
           <Image
-            src={art("1fce55049b82184e1b409e6277ef5154.svg")}
+            src={art("2681b45b6250a3bbc3fc57d4a77835cf.svg")}
             alt=""
             width={64}
             height={64}
@@ -216,7 +216,7 @@ export function About() {
             <div className="tl-steps-wrap">
               <div className="tl-steps-line" aria-hidden="true" />
               <Image
-                src={art("9637f34dbded64b72e2f85510057f02b.svg")}
+                src={art("191df85e77631d06ac0c33bc13f82d38.svg")}
                 alt=""
                 width={76}
                 height={76}

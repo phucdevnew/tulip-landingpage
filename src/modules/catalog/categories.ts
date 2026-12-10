@@ -4,7 +4,7 @@ export const CATEGORIES = [
     name: "Nhà búp bê",
     house: "/tulip/ce0b2fb782a3728c35ccc68095bc11d0.webp",
     houseRatio: "560 / 445",
-    art: "/tulip/2d8041ae19f69117e74544be66679f6c.svg",
+    art: "/tulip/cc9f5b0d239c0e159340b4de81488857.svg",
     well: "linear-gradient(160deg, #FFF0F5 0%, #FDE3EC 100%)",
     /** Product-type phrase used in product page titles. */
     label: "Sách vải nhà búp bê",
@@ -19,7 +19,7 @@ export const CATEGORIES = [
     name: "Lâu đài cổ tích",
     house: "/tulip/4d39776d1284bde8165d8cd016d2fab0.webp",
     houseRatio: "560 / 454",
-    art: "/tulip/72bab66c6382b283f0a567cae36552ce.svg",
+    art: "/tulip/949c5de3e660f087abb34c1971fe7568.svg",
     well: "linear-gradient(160deg, #FFF3E8 0%, #FDE6D8 100%)",
     /** Product-type phrase used in product page titles. */
     label: "Sách vải công chúa",
@@ -34,7 +34,7 @@ export const CATEGORIES = [
     name: "Thời trang búp bê",
     house: "/tulip/144494ab55b81d81a32c91b098d77c7b.webp",
     houseRatio: "560 / 431",
-    art: "/tulip/598699b22ac0d092bb9f9ed0bef329e9.svg",
+    art: "/tulip/966038b2c2c5d7167f13b9680cf21d17.svg",
     well: "linear-gradient(160deg, #E9F3FC 0%, #DCEAF8 100%)",
     /** Product-type phrase used in product page titles. */
     label: "Sách vải thời trang",
@@ -49,7 +49,7 @@ export const CATEGORIES = [
     name: "Sách vải đặt riêng",
     house: "/tulip/df08839111f4e2e7f9b794b5b8de2141.webp",
     houseRatio: "560 / 441",
-    art: "/tulip/d76b55894ae6d1f7d4ca88c2f6de9ee1.svg",
+    art: "/tulip/83419eca588a43dcfa36e26ec378fa7f.svg",
     well: "linear-gradient(160deg, #FFF8DE 0%, #FDEFD0 100%)",
     /** Product-type phrase used in product page titles. */
     label: "Sách vải đặt riêng",
