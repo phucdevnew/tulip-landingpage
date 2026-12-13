@@ -14,6 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description: SEO_DESCRIPTION,
     alternates: { canonical: "/" },
+    verification: {
+      google: "RN2gB2yiSqxyNLxg39stL_2a3DAWzb0GIwnYZ9MKD1c",
+    },
     openGraph: {
       ...openGraphDefaults(site.brand),
       title,
