@@ -2,10 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCategory } from "@/modules/catalog/categories";
 import { ProductDetail } from "@/modules/catalog/detail-view";
-import { getProduct, getSite, productPhotos } from "@/modules/catalog/queries";
+import {
+  getProduct,
+  getProducts,
+  getSite,
+  productPhotos,
+} from "@/modules/catalog/queries";
 import { openGraphDefaults } from "@/modules/site/seo";
 
 type Props = PageProps<"/products/[slug]">;
+
+// Prerender every published product so links to them prefetch in full and
+// open instantly. Products published later still render on first visit.
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products.map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [product, site] = await Promise.all([

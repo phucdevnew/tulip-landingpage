@@ -1879,6 +1879,45 @@
   padding-bottom: 170px;
 }
 
+/* Catalog loading skeleton (products/(list)/loading.tsx). Opacity only, so the
+   pulse stays on the compositor. */
+.tl-skel {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(123 45 107 / 0.1);
+  animation: tl-skel 1.4s ease-in-out infinite;
+}
+
+.tl-skel-title {
+  width: min(460px, 70vw);
+  height: clamp(38px, 4.4vw, 64px);
+  border-radius: 18px;
+}
+
+.tl-skel-search {
+  width: min(420px, 100%);
+  height: 58px;
+}
+
+.tl .tl-skel-well {
+  background: rgb(249 207 226 / 0.55);
+  animation: tl-skel 1.4s ease-in-out infinite;
+}
+
+@keyframes tl-skel {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-skel,
+  .tl .tl-skel-well {
+    animation: none;
+  }
+}
+
 .tl-pager {
   padding-top: 56px;
   display: flex;
