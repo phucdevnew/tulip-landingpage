@@ -19,6 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: SEO_DESCRIPTION,
       url: "/",
+      images: [
+        {
+          url: "/tulip/homepage-og.png",
+          width: 1734,
+          height: 907,
+          alt: "Bé và thỏ khám phá sách vải handmade của Tulip Store",
+        },
+      ],
     },
   };
 }

@@ -32,6 +32,14 @@ export async function generateMetadata({
       title,
       description,
       url: path,
+      images: [
+        {
+          url: "/tulip/products-og.png",
+          width: 1733,
+          height: 907,
+          alt: "Kệ trưng bày bộ sưu tập sách vải handmade của Tulip Store",
+        },
+      ],
     },
   };
 }

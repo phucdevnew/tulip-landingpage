@@ -18,6 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title: TITLE,
       description: DESCRIPTION,
       url: "/about",
+      images: [
+        {
+          url: "/tulip/about-og.png",
+          width: 1733,
+          height: 907,
+          alt: "Câu chuyện Tulip Store và góc làm sách vải thủ công",
+        },
+      ],
     },
   };
 }
