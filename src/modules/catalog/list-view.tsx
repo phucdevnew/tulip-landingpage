@@ -6,6 +6,7 @@ import { absoluteUrl, breadcrumbs, jsonLd } from "@/modules/site/seo";
 import { CATEGORIES, type Category, findCategory } from "./categories";
 import { ProductCard } from "./product-card";
 import { getProducts } from "./queries";
+import { matches, searchFields, searchTerms } from "./search";
 import { AutoSubmitSelect } from "./sort-select";
 
 const PAGE_SIZE = 12;
@@ -29,15 +30,6 @@ function single(value: string | string[] | undefined) {
   return typeof value === "string" ? value : "";
 }
 
-/** Lowercase without Vietnamese diacritics, so "lau dai" finds "Lâu đài". */
-function fold(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/[đĐ]/g, "d")
-    .toLowerCase();
-}
-
 function catalogHref({ category, q, sort, page }: Partial<Query>) {
   const params = new URLSearchParams();
   if (category) params.set("chu-de", category.slug);
@@ -49,17 +41,10 @@ function catalogHref({ category, q, sort, page }: Partial<Query>) {
 }
 
 function applyQuery(products: Product[], { category, q, sort }: Query) {
-  const terms = fold(q).split(/\s+/).filter(Boolean);
+  const terms = searchTerms(q);
   const list = products.filter((product) => {
     if (category && product.category !== category.slug) return false;
-    if (!terms.length) return true;
-    const theme = findCategory(product.category);
-    // Every Tulip book is a fabric quiet/busy book, so the generic search
-    // phrases match all of them.
-    const haystack = fold(
-      `${product.name} ${product.summary} ${theme?.name ?? ""} ${theme?.label ?? ""} sách vải quiet book busy book đồ chơi`,
-    );
-    return terms.every((term) => haystack.includes(term));
+    return !terms.length || matches(searchFields(product), terms);
   });
   if (sort === "moi-nhat") return list;
   const direction = sort === "gia-tang" ? 1 : -1;

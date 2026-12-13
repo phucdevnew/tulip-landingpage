@@ -262,6 +262,7 @@
 }
 
 .tl-nav {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 6px;
@@ -275,11 +276,14 @@
 }
 
 .tl-navlink {
+  position: relative;
+  z-index: 1;
   padding: 10px 20px;
   border-radius: 999px;
   font-weight: 500;
   font-size: 15px;
   color: var(--ink);
+  transition: color 0.25s ease;
 }
 
 .tl-navlink:hover {
@@ -291,6 +295,70 @@
   background: #fff;
   font-weight: 600;
   box-shadow: 0 2px 8px rgb(31 23 36 / 0.06);
+}
+
+/* Once site-nav.tsx has measured the tabs, two pills behind them draw the
+   backgrounds instead: a white one that slides to the chosen tab with a soft
+   settle, and a fainter one that follows the pointer. The track clips them to
+   the bar, and the easing overshoots by at most ~1%, which stays inside the
+   bar's 6px padding even on the longest move. */
+.tl-nav-track {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tl-nav[data-ready] .tl-navlink {
+  background: none;
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.tl-nav[data-ready] .tl-navlink[data-target] {
+  font-weight: 600;
+}
+
+.tl-nav-pill {
+  position: absolute;
+  z-index: 0;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: var(--w, 0);
+  border-radius: 999px;
+  transform: translateX(var(--x, 0));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tl-nav[data-animate] .tl-nav-pill {
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.15, 0.5, 1),
+    width 0.45s cubic-bezier(0.3, 1.15, 0.5, 1),
+    opacity 0.2s ease;
+}
+
+.tl-nav-active {
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(31 23 36 / 0.06);
+}
+
+.tl-nav[data-ready] .tl-nav-active,
+.tl-nav-hover[data-on] {
+  opacity: 1;
+}
+
+.tl-nav-hover {
+  background: rgb(255 255 255 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-nav[data-animate] .tl-nav-pill {
+    transition: opacity 0.2s ease;
+  }
 }
 
 .tl-header-actions {
@@ -317,6 +385,245 @@
 .tl-round:hover {
   background: #fff6f9;
   color: var(--ink);
+}
+
+/* Header search: a round button that grows leftwards into a search field,
+   drawn over the header so the logo and tabs do not move. */
+.tl-hsearch {
+  position: relative;
+  width: 46px;
+  height: 46px;
+}
+
+.tl-hsearch-form {
+  position: absolute;
+  z-index: 15;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow:
+    0 1px 2px rgb(150 60 100 / 0.08),
+    0 8px 24px rgb(150 60 100 / 0.14);
+  transition:
+    width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.tl-hsearch-form:hover,
+.tl-hsearch-form[data-open] {
+  background: #fff;
+}
+
+.tl-hsearch-form[data-open] {
+  width: min(520px, calc(100vw - 2 * var(--pad)));
+  border-color: var(--line);
+}
+
+/* While the field is open it takes the tabs' place, so the tabs step aside
+   instead of showing half-covered behind it. */
+.tl-nav {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0s;
+}
+
+.tl-header:has(.tl-hsearch-form[data-open]) .tl-nav {
+  opacity: 0;
+  transform: scale(0.97);
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s 0.2s;
+}
+
+/* The field fills the form behind the button, which stays pinned to the
+   right edge: centred in the circle when closed, still while the field grows. */
+.tl-hsearch-form input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 48px 0 20px;
+  border: 0;
+  background: none;
+  outline: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tl-hsearch-form input::placeholder {
+  color: rgb(47 37 54 / 0.5);
+}
+
+.tl-hsearch-form[data-open] input {
+  opacity: 1;
+  transition-delay: 0.12s;
+}
+
+/* The form clips its children, so it draws the focus ring for both of them. */
+.tl .tl-hsearch-form :focus-visible {
+  outline: none;
+}
+
+.tl-hsearch-form:has(input:focus-visible) {
+  border-color: var(--plum);
+}
+
+.tl-hsearch-form:has(.tl-hsearch-button:focus-visible) {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+
+.tl-hsearch-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tl-hsearch-form[data-open] .tl-hsearch-button {
+  color: var(--plum);
+}
+
+/* Suggestions under the open field. */
+.tl-hsearch-panel {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(520px, calc(100vw - 2 * var(--pad)));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgb(150 60 100 / 0.18);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0s 0.18s;
+}
+
+.tl-hsearch-panel[data-open] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.tl-hsearch-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.tl-hsearch-item[aria-selected="true"] {
+  background: #fde7ef;
+}
+
+.tl-hsearch-thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff6ee;
+}
+
+.tl-hsearch-thumb img {
+  object-fit: cover;
+}
+
+.tl-hsearch-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tl-hsearch-name {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tl-hsearch-theme {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b0567f;
+}
+
+.tl-hsearch-price {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--plum);
+}
+
+.tl-hsearch-empty {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.tl-hsearch-all {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--plum);
+}
+
+.tl-hsearch-all:hover {
+  color: var(--plum-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-hsearch-form,
+  .tl-hsearch-form input,
+  .tl-hsearch-panel,
+  .tl-hsearch-panel[data-open] {
+    transition: none;
+  }
 }
 
 .tl-menu {
@@ -397,9 +704,22 @@
     display: block;
   }
 
-  .tl-round {
+  .tl-round,
+  .tl-hsearch,
+  .tl-hsearch-form {
     width: 44px;
     height: 44px;
+  }
+
+  .tl-hsearch-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* Phones: cover the whole header row rather than half the logo. */
+  .tl-hsearch-form[data-open],
+  .tl-hsearch-panel {
+    width: calc(100vw - 2 * var(--pad));
   }
 
   .tl-btn {
