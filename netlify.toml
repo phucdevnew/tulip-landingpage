@@ -1,3 +1,12 @@
 [build]
   command = "npm run build"
   publish = ".next"
+
+# Send the Netlify subdomain to the custom domain, so visitors and search
+# engines only see tulipstorehandmade.com. Deploy previews keep working: they
+# use their own deploy-preview-N--… hostnames, which this rule does not match.
+[[redirects]]
+  from = "https://tulipstorehandmade.netlify.app/*"
+  to = "https://tulipstorehandmade.com/:splat"
+  status = 301
+  force = true
