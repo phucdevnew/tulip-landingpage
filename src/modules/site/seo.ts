@@ -21,8 +21,31 @@ export const KEYWORDS = [
 
 export const SEO_TAGLINE = "Sách vải quiet book, busy book handmade cho bé";
 
+// Kept under ~155 characters so search results show it whole.
 export const SEO_DESCRIPTION =
-  "Sách vải handmade (quiet book, busy book) cho bé: dollhouse nhà búp bê, sách vải công chúa, sách vải thời trang thay đồ búp bê. Đồ chơi giáo dục, đồ chơi thông minh an toàn cho mẹ và bé.";
+  "Sách vải handmade cho bé: quiet book, busy book, nhà búp bê, công chúa, thời trang thay đồ búp bê. Đồ chơi giáo dục an toàn, khơi nguồn sáng tạo.";
+
+/** Link preview image for pages without one of their own (1200×630). */
+export const OG_IMAGE = {
+  url: "/tulip/tulip-social-share.jpg",
+  width: 1200,
+  height: 630,
+  alt: `Tulip Store – ${SEO_TAGLINE}`,
+};
+
+/**
+ * Open Graph fields every public page shares. A page's own `openGraph`
+ * replaces the layout's entirely, so pages spread these in rather than rely
+ * on inheriting them.
+ */
+export function openGraphDefaults(brand: string) {
+  return {
+    siteName: brand,
+    locale: "vi_VN",
+    type: "website" as const,
+    images: [OG_IMAGE],
+  };
+}
 
 export function absoluteUrl(path: string) {
   const base = siteUrl();
@@ -57,7 +80,7 @@ export function organization(site: SiteContent) {
     name: site.brand,
     description: SEO_DESCRIPTION,
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/tulip/fdc94b89852a82ac6d03d89d03a499db.webp"),
+    logo: absoluteUrl("/tulip/tulip-logo.webp"),
     email: email || undefined,
     telephone: phone || undefined,
     address: address

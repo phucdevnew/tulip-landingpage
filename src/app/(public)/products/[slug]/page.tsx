@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findCategory } from "@/modules/catalog/categories";
 import { ProductDetail } from "@/modules/catalog/detail-view";
-import { getProduct, productPhotos } from "@/modules/catalog/queries";
+import { getProduct, getSite, productPhotos } from "@/modules/catalog/queries";
+import { openGraphDefaults } from "@/modules/site/seo";
 
 type Props = PageProps<"/products/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
+  const [product, site] = await Promise.all([
+    getProduct((await params).slug),
+    getSite(),
+  ]);
   if (!product) notFound();
   const path = `/products/${product.slug}`;
   const images = productPhotos(product);
@@ -19,14 +23,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      ...openGraphDefaults(site.brand),
       title,
       description,
       url: path,
-      locale: "vi_VN",
-      images: images.length
-        ? images.map(({ url, alt }) => ({ url, alt }))
-        : undefined,
+      // The product's own photos; the shared preview only when it has none.
+      ...(images.length && {
+        images: images.map(({ url, alt }) => ({ url, alt })),
+      }),
     },
   };
 }

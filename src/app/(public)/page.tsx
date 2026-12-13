@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { getSite } from "@/modules/catalog/queries";
 import { Landing } from "@/modules/landing/view";
-import { SEO_DESCRIPTION, SEO_TAGLINE } from "@/modules/site/seo";
+import {
+  openGraphDefaults,
+  SEO_DESCRIPTION,
+  SEO_TAGLINE,
+} from "@/modules/site/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -11,11 +15,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: SEO_DESCRIPTION,
     alternates: { canonical: "/" },
     openGraph: {
+      ...openGraphDefaults(site.brand),
       title,
       description: SEO_DESCRIPTION,
       url: "/",
-      type: "website",
-      locale: "vi_VN",
     },
   };
 }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export const LOGO = "/tulip/fdc94b89852a82ac6d03d89d03a499db.webp";
+export const LOGO = "/tulip/tulip-logo.webp";
 
 export function BrandMark({ brand }: { brand: string }) {
   return (

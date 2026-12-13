@@ -49,10 +49,15 @@ function pillStyle(box: Box | null): CSSProperties | undefined {
 function DesktopNav({ pathname }: { pathname: string }) {
   const navRef = useRef<HTMLElement>(null);
   const links = useRef(new Map<Href, HTMLAnchorElement>());
-  // Set on click so the pill moves before the new page has loaded.
-  const [pending, setPending] = useState<{ from: string; href: Href } | null>(
-    null,
-  );
+  // Set on click so the pill moves before the new page has loaded, and
+  // dropped as soon as the path changes by any means (the click landing, or
+  // Back/Forward), so the pill always ends on the page actually shown.
+  const [pending, setPending] = useState<Href | null>(null);
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setPending(null);
+  }
   const [active, setActive] = useState<Box | null>(null);
   const [hover, setHover] = useState<Box | null>(null);
   // Slide only after the pill has been drawn in place once, so it does not
@@ -66,9 +71,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
   }, [measured, animate]);
 
   const target =
-    pending && pending.from === pathname
-      ? pending.href
-      : LINKS.find((link) => isCurrent(pathname, link.href))?.href;
+    pending ?? LINKS.find((link) => isCurrent(pathname, link.href))?.href;
 
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -111,7 +114,17 @@ function DesktopNav({ pathname }: { pathname: string }) {
           aria-current={isCurrent(pathname, href) ? "page" : undefined}
           data-target={target === href ? "" : undefined}
           onPointerEnter={() => setHover(measure(links.current, href))}
-          onClick={() => setPending({ from: pathname, href })}
+          onClick={(event) => {
+            // Only a plain click navigates this tab; Cmd/Ctrl/Shift/middle
+            // clicks open elsewhere and must not move the pill.
+            const plain =
+              event.button === 0 &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey &&
+              !event.altKey;
+            if (plain && !isCurrent(pathname, href)) setPending(href);
+          }}
         >
           {label}
         </Link>
