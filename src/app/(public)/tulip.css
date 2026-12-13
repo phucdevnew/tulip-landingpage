@@ -98,8 +98,11 @@
   letter-spacing: 0;
 }
 
+/* Felt grain: a pre-rendered 2x WebP of the former feTurbulence SVG tile.
+   The SVG noise was recomputed on every repaint and stalled scrolling on
+   iPhone; keep this a raster image. */
 .tl .felt {
-  background-image: url(/tulip/83b04cb2d0cd2d2099c0466d9cd720b1.svg);
+  background-image: url(/tulip/paper-grain-texture.webp);
   background-size: 180px;
 }
 
@@ -1272,6 +1275,14 @@
   transform: rotate(-0.6deg);
 }
 
+/* On phones the tilt is barely visible, but redrawing the whole rotated card
+   (felt, art and text) as it scrolls into view stalled scrolling on iPhone. */
+@media (max-width: 1199px) {
+  .tl-story-sticker {
+    transform: none;
+  }
+}
+
 .tl-story {
   padding: 28px 44px;
   display: grid;
@@ -1380,6 +1391,9 @@
   gap: 4px;
 }
 
+/* The house images have their colour tweak and thin outline baked in (they
+   used to be CSS filters, which made scrolling stall on iPhone); don't put
+   filters back on the img. */
 .tl-house-art {
   position: relative;
   display: block;
@@ -1388,12 +1402,6 @@
   transform-origin: 50% 100%;
   filter: drop-shadow(0 6px 8px rgb(150 60 100 / 0.18));
   transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-.tl-house-art img {
-  filter: saturate(1.08) contrast(1.02) brightness(0.95)
-    drop-shadow(0 0 1.5px rgb(150 60 100 / 0.55))
-    drop-shadow(0 0 1px rgb(150 60 100 / 0.4));
 }
 
 .tl-house-art::before {
@@ -3301,12 +3309,14 @@
   }
 }
 
+/* The butterfly's soft shadow is baked into each sprite frame. A CSS
+   filter around the animating sprite had to be redrawn on every frame and
+   made scrolling stutter on iPhone. */
 .bfs {
-  --sprite: url(/tulip/ee3d85bb0e6d8b92fc53e48f710140e1.webp);
+  --sprite: url(/tulip/sprite-pink-butterfly.webp);
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  filter: drop-shadow(0 3px 3px rgb(150 60 100 / 0.18));
   animation-duration: 0.4s;
 }
 
@@ -3316,7 +3326,7 @@
 }
 
 .birdf {
-  --sprite: url(/tulip/82f5b5e43b311f4b751f10aff480166a.webp);
+  --sprite: url(/tulip/sprite-rose-bird.webp);
   display: block;
   width: 40px;
   height: 32px;
@@ -3340,8 +3350,7 @@
   width: 49px;
   height: 72px;
   margin-top: -5px;
-  background:
-    url(/tulip/ba35f68341c757df9d0b293be106ed72.webp) 0 0 / 700% 100% no-repeat;
+  background: url(/tulip/sprite-bunny.webp) 0 0 / 700% 100% no-repeat;
   animation:
     bunhop 0.8s steps(6) infinite,
     bunvis var(--t, 9s) steps(1) infinite;
@@ -3354,9 +3363,7 @@
   display: block;
   width: 49px;
   height: 72px;
-  background:
-    url(/tulip/ba35f68341c757df9d0b293be106ed72.webp) 100% 0 / 700% 100%
-    no-repeat;
+  background: url(/tulip/sprite-bunny.webp) 100% 0 / 700% 100% no-repeat;
   opacity: 0;
   animation: bunfront var(--t, 9s) steps(1) infinite;
 }
@@ -3452,8 +3459,7 @@
   display: block;
   width: 66px;
   height: 44px;
-  background:
-    url(/tulip/a674f8146543feab125d778415f1c038.webp) 0 0 / 200% 100% no-repeat;
+  background: url(/tulip/sprite-hedgehog.webp) 0 0 / 200% 100% no-repeat;
   transform-origin: 50% 100%;
   animation:
     hogf 22s step-end infinite,
@@ -3489,8 +3495,7 @@
   z-index: 2;
   width: 42px;
   height: 40px;
-  background:
-    url(/tulip/69fcd08b3582bd32fcf059ade10f6119.webp) 0 0 / 300% 100% no-repeat;
+  background: url(/tulip/sprite-frog.webp) 0 0 / 300% 100% no-repeat;
   animation:
     frogf 5s step-end infinite,
     froghop 5s ease-in-out infinite;
@@ -3529,8 +3534,7 @@
   display: block;
   width: 52px;
   height: 40px;
-  background:
-    url(/tulip/8c0158bbce93d8c2280f68a133a52ab9.webp) 0 0 / 600% 100% no-repeat;
+  background: url(/tulip/sprite-pink-snail.webp) 0 0 / 600% 100% no-repeat;
   animation: snailf 1.6s steps(6) infinite;
 }
 

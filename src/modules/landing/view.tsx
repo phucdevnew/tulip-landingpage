@@ -12,8 +12,8 @@ import { jsonLd, organization, website } from "@/modules/site/seo";
 import { RiverShimmer } from "./river";
 
 const CRAWLERS = [
-  "/tulip/e4f6d93cbbc0c94ce3295a5067ab9287.webp",
-  "/tulip/e9dd32883676d0b3a3c830e0dc9605ff.webp",
+  "/tulip/sprite-red-ladybug.webp",
+  "/tulip/sprite-orange-ladybug.webp",
 ];
 
 /** Splits the headline after its first comma so it reads on two lines. */

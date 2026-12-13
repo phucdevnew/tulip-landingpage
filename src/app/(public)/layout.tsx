@@ -5,7 +5,12 @@ import { getSite } from "@/modules/catalog/queries";
 import { BrandMark } from "@/modules/site/brand";
 import { fontVariables } from "@/modules/site/fonts";
 import { SiteFooter } from "@/modules/site/footer";
-import { KEYWORDS, SEO_DESCRIPTION, SEO_TAGLINE } from "@/modules/site/seo";
+import {
+  KEYWORDS,
+  openGraphDefaults,
+  SEO_DESCRIPTION,
+  SEO_TAGLINE,
+} from "@/modules/site/seo";
 import { SiteNav } from "@/modules/site/site-nav";
 import "./tulip.css";
 
@@ -16,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: SEO_DESCRIPTION,
     keywords: KEYWORDS,
     applicationName: brand,
-    openGraph: { siteName: brand, locale: "vi_VN", type: "website" },
+    openGraph: openGraphDefaults(brand),
   };
 }
 

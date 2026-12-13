@@ -2,7 +2,7 @@ export const CATEGORIES = [
   {
     slug: "nha-bup-be",
     name: "Nhà búp bê",
-    house: "/tulip/ce0b2fb782a3728c35ccc68095bc11d0.webp",
+    house: "/tulip/category-dollhouse.webp",
     houseRatio: "560 / 445",
     art: "/tulip/cc9f5b0d239c0e159340b4de81488857.svg",
     well: "linear-gradient(160deg, #FFF0F5 0%, #FDE3EC 100%)",
@@ -17,7 +17,7 @@ export const CATEGORIES = [
   {
     slug: "lau-dai-co-tich",
     name: "Lâu đài cổ tích",
-    house: "/tulip/4d39776d1284bde8165d8cd016d2fab0.webp",
+    house: "/tulip/category-fairy-tale-castle.webp",
     houseRatio: "560 / 454",
     art: "/tulip/949c5de3e660f087abb34c1971fe7568.svg",
     well: "linear-gradient(160deg, #FFF3E8 0%, #FDE6D8 100%)",
@@ -32,7 +32,7 @@ export const CATEGORIES = [
   {
     slug: "thoi-trang-bup-be",
     name: "Thời trang búp bê",
-    house: "/tulip/144494ab55b81d81a32c91b098d77c7b.webp",
+    house: "/tulip/category-doll-fashion-shop.webp",
     houseRatio: "560 / 431",
     art: "/tulip/966038b2c2c5d7167f13b9680cf21d17.svg",
     well: "linear-gradient(160deg, #E9F3FC 0%, #DCEAF8 100%)",
@@ -47,7 +47,7 @@ export const CATEGORIES = [
   {
     slug: "sach-vai-dat-rieng",
     name: "Sách vải đặt riêng",
-    house: "/tulip/df08839111f4e2e7f9b794b5b8de2141.webp",
+    house: "/tulip/category-custom-quiet-book-shop.webp",
     houseRatio: "560 / 441",
     art: "/tulip/83419eca588a43dcfa36e26ec378fa7f.svg",
     well: "linear-gradient(160deg, #FFF8DE 0%, #FDEFD0 100%)",

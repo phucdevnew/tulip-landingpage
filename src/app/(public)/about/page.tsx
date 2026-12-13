@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { About } from "@/modules/about/view";
+import { getSite } from "@/modules/catalog/queries";
+import { openGraphDefaults } from "@/modules/site/seo";
 
 const TITLE = "Câu chuyện Tulip – Sách vải handmade cho bé";
 const DESCRIPTION =
   "Tulip cắt ghép thủ công từng cuốn sách vải (quiet book, busy book) để bé gỡ, dán và tự kể chuyện. Đồ chơi giáo dục không màn hình, an toàn cho mẹ và bé.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/about" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/about" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/about" },
+    openGraph: {
+      ...openGraphDefaults(site.brand),
+      title: TITLE,
+      description: DESCRIPTION,
+      url: "/about",
+    },
+  };
+}
 
 export default About;

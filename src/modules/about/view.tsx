@@ -295,7 +295,7 @@ export function About() {
       <section className="tl-scene" aria-labelledby="scene-title">
         <div className="tl-scene-art">
           <Image
-            src={art("12b3c63a644e643e222e7b7723991a1f.webp")}
+            src={art("quiet-book-bedtime-reading.webp")}
             alt="Mẹ và bé cùng đọc cuốn sách nỉ tiệm váy trên giường, cửa sổ đêm có trăng và lâu đài, dây sao treo lấp lánh, thỏ bông và đèn ngủ"
             width={1059}
             height={788}
